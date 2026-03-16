@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Passion Dreadlocks | Kreation Mynou</title>
+<style>
+  :root {
+    --bg: #0f0e0c;
+    --surface: #1a1815;
+    --surface2: #232018;
+    --surface3: #2c2820;
+    --accent: #c8a96e;
+    --accent2: #8fbe7a;
+    --accent-soft: rgba(200,169,110,0.13);
+    --text: #f0ece4;
+    --text-muted: #9e9688;
+    --text-faint: #5a5448;
+    --border: rgba(200,169,110,0.15);
+    --bubble-bot: #232018;
+    --bubble-user: #c8a96e;
+    --bubble-user-text: #0f0e0c;
+    --red: #e07070;
+    --green: #8fbe7a;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); font-family: 'Segoe UI', system-ui, sans-serif; color: var(--text); }
+
+  /* ── Layout ── */
+  .app { display: flex; flex-direction: column; height: 100dvh; max-width: 480px; margin: 0 auto; background: var(--bg); position: relative; }
+
+  /* ── Header ── */
+  .header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+  .header-logo { width: 40px; height: 40px; background: var(--accent-soft); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; border: 1.5px solid var(--border); flex-shrink: 0; }
+  .header-info { flex: 1; min-width: 0; }
+  .header-name { font-weight: 700; font-size: 15px; color: var(--text); }
+  .header-sub { font-size: 11px; color: var(--accent); }
+  .header-status { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--accent2); }
+  .header-status::before { content: ''; width: 7px; height: 7px; background: var(--accent2); border-radius: 50%; }
+
+  /* ── Tabs ── */
+  .tabs { display: flex; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .tab { flex: 1; padding: 10px 4px; font-size: 11px; font-weight: 600; color: var(--text-muted); text-align: center; cursor: pointer; border-bottom: 2px solid transparent; transition: all .2s; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .tab span { font-size: 16px; }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ── Panels ── */
+  .panel { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+  .panel.active { display: flex; }
+
+  /* ── Chat panel ── */
+  .chat-messages { flex: 1; overflow-y: auto; padding: 16px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .msg { display: flex; flex-direction: column; max-width: 85%; }
+  .msg.bot { align-self: flex-start; }
+  .msg.user { align-self: flex-end; }
+  .msg-bubble { padding: 10px 14px; border-radius: 18px; font-size: 14px; line-height: 1.5; }
+  .msg.bot .msg-bubble { background: var(--bubble-bot); border: 1px solid var(--border); border-bottom-left-radius: 4px; color: var(--text); }
+  .msg.user .msg-bubble { background: var(--bubble-user); border-bottom-right-radius: 4px; color: var(--bubble-user-text); font-weight: 500; }
+  .msg-time { font-size: 10px; color: var(--text-faint); margin-top: 3px; padding: 0 4px; }
+  .msg.user .msg-time { text-align: right; }
+
+  .typing-indicator { display: flex; align-items: center; gap: 4px; padding: 12px 14px; background: var(--bubble-bot); border: 1px solid var(--border); border-radius: 18px; border-bottom-left-radius: 4px; width: fit-content; }
+  .typing-dot { width: 7px; height: 7px; background: var(--text-muted); border-radius: 50%; animation: bounce 1.2s infinite; }
+  .typing-dot:nth-child(2) { animation-delay: .2s; }
+  .typing-dot:nth-child(3) { animation-delay: .4s; }
+  @keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-6px)} }
+
+  /* Quick replies */
+  .quick-replies { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  .qr-btn { background: var(--surface3); border: 1px solid var(--border); color: var(--accent); font-size: 12px; padding: 6px 12px; border-radius: 20px; cursor: pointer; transition: all .2s; white-space: nowrap; }
+  .qr-btn:hover { background: var(--accent-soft); }
+
+  /* Estimation card */
+  .estim-card { background: var(--surface3); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; margin-top: 6px; font-size: 13px; }
+  .estim-price { font-size: 22px; font-weight: 800; color: var(--accent); }
+  .estim-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .estim-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; background: rgba(143,190,122,0.12); color: var(--green); border: 1px solid rgba(143,190,122,0.25); padding: 3px 8px; border-radius: 20px; margin-top: 6px; }
+  .estim-warning { font-size: 11px; color: var(--accent); background: var(--accent-soft); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; margin-top: 8px; }
+
+  /* Chat input */
+  .chat-input-area { padding: 12px 14px; background: var(--surface); border-top: 1px solid var(--border); }
+  .chat-input-wrap { display: flex; align-items: center; gap: 8px; background: var(--surface2); border: 1px solid var(--border); border-radius: 28px; padding: 6px 8px 6px 16px; }
+  .chat-input-wrap textarea { flex: 1; background: none; border: none; outline: none; color: var(--text); font-size: 14px; resize: none; max-height: 100px; font-family: inherit; line-height: 1.4; }
+  .chat-input-wrap textarea::placeholder { color: var(--text-faint); }
+  .send-btn { width: 36px; height: 36px; background: var(--accent); border: none; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--bg); font-size: 16px; transition: .2s; flex-shrink: 0; }
+  .send-btn:hover { background: #dbbe85; }
+  .demo-badge { font-size: 10px; color: var(--text-faint); text-align: center; margin-top: 6px; }
+
+  /* ── Gestionnaire panel ── */
+  .manager-panel { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+  .manager-header { padding: 14px 16px; border-bottom: 1px solid var(--border); background: var(--surface); }
+  .manager-header h2 { font-size: 15px; font-weight: 700; color: var(--text); }
+  .manager-header p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* Manager chat area - messages style */
+  .mgr-feed { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .mgr-feed::-webkit-scrollbar { width: 4px; }
+  .mgr-feed::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* Question card - cliquable */
+  .q-card { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; transition: all .2s; }
+  .q-card:hover { border-color: var(--accent); }
+  .q-card-header { display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; }
+  .q-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; }
+  .q-badge.knowledge { background: rgba(200,169,110,0.15); color: var(--accent); }
+  .q-badge.estim { background: rgba(143,190,122,0.15); color: var(--green); }
+  .q-badge.service { background: rgba(130,160,210,0.15); color: #82a0d2; }
+  .q-badge.answered { background: rgba(143,190,122,0.2); color: var(--green); }
+  .q-text { flex: 1; font-size: 13px; color: var(--text); line-height: 1.4; }
+  .q-answered-val { font-size: 12px; color: var(--text-muted); font-style: italic; margin-top: 2px; }
+  .q-arrow { color: var(--text-faint); font-size: 12px; transition: transform .2s; flex-shrink: 0; }
+  .q-card.open .q-arrow { transform: rotate(180deg); }
+
+  /* Inline reply zone - s'ouvre sous la question */
+  .q-reply-zone { display: none; padding: 0 14px 14px; border-top: 1px solid var(--border); }
+  .q-card.open .q-reply-zone { display: block; }
+  .q-reply-label { font-size: 11px; color: var(--text-muted); margin: 10px 0 6px; }
+  .q-reply-input { width: 100%; background: var(--surface3); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; color: var(--text); font-size: 13px; resize: none; outline: none; font-family: inherit; min-height: 72px; transition: border-color .2s; }
+  .q-reply-input:focus { border-color: var(--accent); }
+  .q-reply-actions { display: flex; gap: 8px; margin-top: 8px; justify-content: flex-end; }
+  .btn-save { background: var(--accent); color: var(--bg); border: none; padding: 8px 18px; border-radius: 20px; font-size: 13px; font-weight: 700; cursor: pointer; transition: .2s; }
+  .btn-save:hover { background: #dbbe85; }
+  .btn-cancel { background: none; border: 1px solid var(--border); color: var(--text-muted); padding: 8px 14px; border-radius: 20px; font-size: 13px; cursor: pointer; transition: .2s; }
+  .btn-cancel:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Saved indicator */
+  .saved-tick { color: var(--green); font-size: 14px; display: none; }
+
+  /* Manager input area - style chat */
+  .mgr-input-area { padding: 12px 14px; background: var(--surface); border-top: 1px solid var(--border); }
+  .mgr-input-label { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
+  .mgr-category-row { display: flex; gap: 6px; margin-bottom: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .mgr-category-row::-webkit-scrollbar { display: none; }
+  .cat-chip { background: var(--surface3); border: 1px solid var(--border); color: var(--text-muted); font-size: 11px; padding: 4px 10px; border-radius: 20px; cursor: pointer; white-space: nowrap; transition: all .2s; flex-shrink: 0; }
+  .cat-chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .mgr-input-wrap { display: flex; gap: 8px; align-items: flex-end; }
+  .mgr-textarea { flex: 1; background: var(--surface2); border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px; color: var(--text); font-size: 13px; resize: none; outline: none; font-family: inherit; min-height: 44px; max-height: 120px; transition: border-color .2s; line-height: 1.4; }
+  .mgr-textarea:focus { border-color: var(--accent); }
+  .mgr-textarea::placeholder { color: var(--text-faint); }
+  .mgr-send-btn { width: 40px; height: 40px; background: var(--accent); border: none; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--bg); font-size: 16px; flex-shrink: 0; transition: .2s; }
+  .mgr-send-btn:hover { background: #dbbe85; }
+
+  /* Section label in feed */
+  .feed-section-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); margin: 4px 0 2px; }
+
+  /* Saved entry in feed */
+  .feed-entry { background: var(--surface2); border: 1px solid rgba(143,190,122,0.2); border-radius: var(--radius-sm); padding: 10px 14px; display: flex; gap: 10px; align-items: flex-start; }
+  .feed-entry-icon { color: var(--green); font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+  .feed-entry-body { flex: 1; }
+  .feed-entry-cat { font-size: 10px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .06em; }
+  .feed-entry-text { font-size: 13px; color: var(--text); margin-top: 2px; }
+  .feed-entry-time { font-size: 10px; color: var(--text-faint); margin-top: 3px; }
+
+  /* ── Rapport panel ── */
+  .rapport-body { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .rapport-week { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .kpi-card { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 10px; text-align: center; }
+  .kpi-num { font-size: 26px; font-weight: 800; color: var(--accent); line-height: 1; }
+  .kpi-label { font-size: 10px; color: var(--text-muted); margin-top: 4px; line-height: 1.3; }
+  .section-title { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .unanswered-list { display: flex; flex-direction: column; gap: 6px; }
+  .unanswered-item { background: var(--surface2); border: 1px solid rgba(224,112,112,0.25); border-radius: var(--radius-sm); padding: 10px 12px; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: .2s; }
+  .unanswered-item:hover { border-color: var(--accent); }
+  .unanswered-item-text { flex: 1; font-size: 13px; color: var(--text); }
+  .unanswered-count { font-size: 11px; font-weight: 700; background: rgba(224,112,112,0.15); color: var(--red); padding: 2px 8px; border-radius: 20px; }
+  .unanswered-arrow { color: var(--accent); font-size: 12px; }
+  .popular-list { display: flex; flex-direction: column; gap: 4px; }
+  .popular-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--surface2); border-radius: var(--radius-sm); }
+  .popular-rank { font-size: 12px; font-weight: 700; color: var(--accent); width: 18px; flex-shrink: 0; }
+  .popular-text { flex: 1; font-size: 13px; color: var(--text); }
+  .popular-count { font-size: 11px; color: var(--text-muted); }
+
+  /* ── Fiche panel ── */
+  .fiche-body { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .fiche-section { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+  .fiche-section-header { padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; display: flex; align-items: center; gap: 6px; }
+  .fiche-row { display: flex; gap: 8px; padding: 9px 14px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .fiche-row:last-child { border-bottom: none; }
+  .fiche-label { font-size: 11px; color: var(--text-muted); width: 110px; flex-shrink: 0; }
+  .fiche-val { font-size: 13px; color: var(--text); }
+  .fiche-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .fiche-tag { background: var(--surface3); border: 1px solid var(--border); color: var(--text-muted); font-size: 11px; padding: 2px 8px; border-radius: 20px; }
+  .estim-box { padding: 14px; }
+  .estim-main-price { font-size: 28px; font-weight: 800; color: var(--accent); }
+  .estim-details { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+  .estim-fiab { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; background: rgba(143,190,122,0.12); color: var(--green); border: 1px solid rgba(143,190,122,0.25); padding: 3px 8px; border-radius: 20px; margin-top: 8px; }
+  .estim-note { font-size: 11px; color: var(--accent); background: var(--accent-soft); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-top: 10px; line-height: 1.5; }
+  .fiche-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .fiche-btn { flex: 1; min-width: 120px; background: var(--surface3); border: 1px solid var(--border); color: var(--text-muted); padding: 10px 12px; border-radius: 10px; font-size: 12px; cursor: pointer; text-align: center; transition: .2s; }
+  .fiche-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 700; }
+  .fiche-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .fiche-btn.primary:hover { background: #dbbe85; }
+
+  /* Utilities */
+  .divider { height: 1px; background: var(--border); margin: 4px 0; }
+  .text-muted { color: var(--text-muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-logo">🌿</div>
+    <div class="header-info">
+      <div class="header-name">Kreation Mynou Dreadlocks</div>
+      <div class="header-sub">4 rue Sainte-Catherine, Lévis · (418) 254-3415</div>
+    </div>
+    <div class="header-status">En ligne</div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('chat')" id="tab-chat"><span>💬</span>Chat</div>
+    <div class="tab" onclick="switchTab('manager')" id="tab-manager"><span>🎛️</span>Gérer</div>
+    <div class="tab" onclick="switchTab('rapport')" id="tab-rapport"><span>📊</span>Rapport</div>
+    <div class="tab" onclick="switchTab('fiche')" id="tab-fiche"><span>📋</span>Fiche</div>
+  </div>
+
+  <!-- ════════════════════════════ CHAT ════════════════════════════ -->
+  <div class="panel active" id="panel-chat">
+    <div class="chat-messages" id="chat-messages">
+      <div class="msg bot">
+        <div class="msg-bubble">Bonjour ! 🌿 Je suis l'assistant de <strong>Kreation Mynou</strong>. Je peux t'aider avec une estimation, la prise de rendez-vous ou toute question sur nos services.<br><br>Qu'est-ce que je peux faire pour toi ?</div>
+        <div class="msg-time">maintenant</div>
+        <div class="quick-replies">
+          <button class="qr-btn" onclick="sendQuickReply('Je veux une estimation')">💰 Estimation</button>
+          <button class="qr-btn" onclick="sendQuickReply('Prendre un rendez-vous')">📅 RDV</button>
+          <button class="qr-btn" onclick="sendQuickReply('Quels services offrez-vous ?')">🌿 Services</button>
+          <button class="qr-btn" onclick="sendQuickReply('Heures d\'ouverture')">🕐 Horaires</button>
+        </div>
+      </div>
+    </div>
+    <div class="chat-input-area">
+      <div class="chat-input-wrap">
+        <textarea id="chat-input" placeholder="Pose ta question…" rows="1" onkeydown="handleChatKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" onclick="sendChatMsg()">➤</button>
+      </div>
+      <div class="demo-badge">Démo — Circuit fermé · Aucune connexion internet externe</div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════ GESTIONNAIRE ════════════════════════════ -->
+  <div class="panel" id="panel-manager">
+    <div class="manager-header">
+      <h2>🎛️ Base de connaissances</h2>
+      <p>Clique sur une question pour y répondre, ou écris directement ci-dessous.</p>
+    </div>
+
+    <div class="mgr-feed" id="mgr-feed">
+      <!-- Section: À compléter -->
+      <div class="feed-section-label">📝 Questions à compléter</div>
+
+      <!-- Q1 -->
+      <div class="q-card" id="qcard-1">
+        <div class="q-card-header" onclick="toggleQCard('qcard-1')">
+          <span class="q-badge knowledge">Connaissance</span>
+          <div class="q-text">Quelles sont tes heures d'ouverture exactes chaque jour ?<div class="q-answered-val" id="qans-1"></div></div>
+          <span class="saved-tick" id="tick-1">✓</span>
+          <span class="q-arrow">▾</span>
+        </div>
+        <div class="q-reply-zone">
+          <div class="q-reply-label">Ta réponse :</div>
+          <textarea class="q-reply-input" id="qinput-1" placeholder="Ex: Lundi–Vendredi 9h–18h, Samedi 10h–16h, Dimanche fermé…"></textarea>
+          <div class="q-reply-actions">
+            <button class="btn-cancel" onclick="toggleQCard('qcard-1')">Annuler</button>
+            <button class="btn-save" onclick="saveQCard('qcard-1', 1, 'Horaires')">💾 Enregistrer</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="q-card" id="qcard-2">
+        <div class="q-card-header" onclick="toggleQCard('qcard-2')">
+          <span class="q-badge knowledge">Connaissance</span>
+          <div class="q-text">Acceptes-tu les clients sans rendez-vous ?<div class="q-answered-val" id="qans-2"></div></div>
+          <span class="saved-tick" id="tick-2">✓</span>
+          <span class="q-arrow">▾</span>
+        </div>
+        <div class="q-reply-zone">
+          <div class="q-reply-label">Ta réponse :</div>
+          <textarea class="q-reply-input" id="qinput-2" placeholder="Ex: Seulement sur réservation, ou les walk-ins le mercredi…"></textarea>
+          <div class="q-reply-actions">
+            <button class="btn-cancel" onclick="toggleQCard('qcard-2')">Annuler</button>
+            <button class="btn-save" onclick="saveQCard('qcard-2', 2, 'RDV')">💾 Enregistrer</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="q-card" id="qcard-3">
+        <div class="q-card-header" onclick="toggleQCard('qcard-3')">
+          <span class="q-badge knowledge">Connaissance</span>
+          <div class="q-text">Quels modes de paiement acceptes-tu ?<div class="q-answered-val" id="qans-3"></div></div>
+          <span class="saved-tick" id="tick-3">✓</span>
+          <span class="q-arrow">▾</span>
+        </div>
+        <div class="q-reply-zone">
+          <div class="q-reply-label">Ta réponse :</div>
+          <textarea class="q-reply-input" id="qinput-3" placeholder="Ex: Cash, Interac, Square, Virement e-transfer…"></textarea>
+          <div class="q-reply-actions">
+            <button class="btn-cancel" onclick="toggleQCard('qcard-3')">Annuler</button>
+            <button class="btn-save" onclick="saveQCard('qcard-3', 3, 'Paiement')">💾 Enregistrer</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="q-card" id="qcard-4">
+        <div class="q-card-header" onclick="toggleQCard('qcard-4')">
+          <span class="q-badge knowledge">Connaissance</span>
+          <div class="q-text">Politique d'annulation et dépôt pour les RDV ?<div class="q-answered-val" id="qans-4"></div></div>
+          <span class="saved-tick" id="tick-4">✓</span>
+          <span class="q-arrow">▾</span>
+        </div>
+        <div class="q-reply-zone">
+          <div class="q-reply-label">Ta réponse :</div>
+          <textarea class="q-reply-input" id="qinput-4" placeholder="Ex: Dépôt de 50$ requis, annulation 24h à l'avance…"></textarea>
+          <div class="q-reply-actions">
+            <button class="btn-cancel" onclick="toggleQCard('qcard-4')">Annuler</button>
+            <button class="btn-save" onclick="saveQCard('qcard-4', 4, 'Politique')">💾 Enregistrer</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="q-card" id="qcard-5">
+        <div class="q-card-header" onclick="toggleQCard('qcard-5')">
+          <span class="q-badge estim">Estimation</span>
+          <div class="q-text">Tarif de base : tête complète dreadlocks synthétiques (60-80 mèches) ?<div class="q-answered-val" id="qans-5"></div></div>
+          <span class="saved-tick" id="tick-5">✓</span>
+          <span class="q-arrow">▾</span>
+        </div>
+        <div class="q-reply-zone">
+          <div class="q-reply-label">Ta réponse :</div>
+          <textarea class="q-reply-input" id="qinput-5" placeholder="Ex: À partir de 190$, selon la longueur et le nombre de mèches…"></textarea>
+          <div class="q-reply-actions">
+            <button class="btn-cancel" onclick="toggleQCard('qcard-5')">Annuler</button>
+            <button class="btn-save" onclick="saveQCard('qcard-5', 5, 'Tarif')">💾 Enregistrer</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q6 -->
+      <div class="q-card" id="qcard-6">
+        <div class="q-card-header" onclick="toggleQCard('qcard-6')">
+          <span class="q-badge estim">Estimation</span>
+          <div class="q-text">Durée moyenne d'une session complète par type de service ?<div class="q-answered-val" id="qans-6"></div></div>
+          <span class="saved-tick" id="tick-6">✓</span>
+          <span class="q-arrow">▾</span>
+        </div>
+        <div class="q-reply-zone">
+          <div class="q-reply-label">Ta réponse :</div>
+          <textarea class="q-reply-input" id="qinput-6" placeholder="Ex: Tête complète synthétiques 3h–5h, reprise de racines 1h30–2h…"></textarea>
+          <div class="q-reply-actions">
+            <button class="btn-cancel" onclick="toggleQCard('qcard-6')">Annuler</button>
+            <button class="btn-save" onclick="saveQCard('qcard-6', 6, 'Durée')">💾 Enregistrer</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q7 -->
+      <div class="q-card" id="qcard-7">
+        <div class="q-card-header" onclick="toggleQCard('qcard-7')">
+          <span class="q-badge service">Service</span>
+          <div class="q-text">Quels types de cheveux peux-tu travailler ?<div class="q-answered-val" id="qans-7"></div></div>
+          <span class="saved-tick" id="tick-7">✓</span>
+          <span class="q-arrow">▾</span>
+        </div>
+        <div class="q-reply-zone">
+          <div class="q-reply-label">Ta réponse :</div>
+          <textarea class="q-reply-input" id="qinput-7" placeholder="Ex: Fins, épais, frisés, lisses, texturés — longueur minimale 5 cm…"></textarea>
+          <div class="q-reply-actions">
+            <button class="btn-cancel" onclick="toggleQCard('qcard-7')">Annuler</button>
+            <button class="btn-save" onclick="saveQCard('qcard-7', 7, 'Service')">💾 Enregistrer</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="feed-section-label" id="feed-saved-label" style="display:none">✅ Informations enregistrées</div>
+      <div id="feed-saved-entries"></div>
+    </div>
+
+    <!-- Input libre style chat -->
+    <div class="mgr-input-area">
+      <div class="mgr-input-label">Ajouter une info libre :</div>
+      <div class="mgr-category-row" id="mgr-cats">
+        <div class="cat-chip active" data-cat="Horaires" onclick="selectCat(this)">🕐 Horaires</div>
+        <div class="cat-chip" data-cat="Tarifs" onclick="selectCat(this)">💰 Tarifs</div>
+        <div class="cat-chip" data-cat="Services" onclick="selectCat(this)">🌿 Services</div>
+        <div class="cat-chip" data-cat="Politique" onclick="selectCat(this)">📋 Politique</div>
+        <div class="cat-chip" data-cat="Correction" onclick="selectCat(this)">✏️ Correction</div>
+      </div>
+      <div class="mgr-input-wrap">
+        <textarea class="mgr-textarea" id="mgr-input" placeholder="Écris une info à enseigner au bot…" rows="1" oninput="autoResize(this)" onkeydown="handleMgrKey(event)"></textarea>
+        <button class="mgr-send-btn" onclick="saveMgrInput()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════ RAPPORT ════════════════════════════ -->
+  <div class="panel" id="panel-rapport">
+    <div class="rapport-body">
+      <div>
+        <div class="section-title">📊 Rapport de la semaine</div>
+        <div class="rapport-week">Semaine du 10 mars 2026 · Généré automatiquement chaque lundi</div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-num">12</div><div class="kpi-label">Conversations</div></div>
+        <div class="kpi-card"><div class="kpi-num">47</div><div class="kpi-label">Messages échangés</div></div>
+        <div class="kpi-card"><div class="kpi-num" style="color:var(--red)">3</div><div class="kpi-label">Sans réponse</div></div>
+        <div class="kpi-card"><div class="kpi-num">8</div><div class="kpi-label">RDV demandés</div></div>
+        <div class="kpi-card"><div class="kpi-num">5</div><div class="kpi-label">Estimations</div></div>
+        <div class="kpi-card"><div class="kpi-num" style="color:var(--green)">94%</div><div class="kpi-label">Résolution</div></div>
+      </div>
+
+      <div>
+        <div class="section-title" style="color:var(--red)">🔴 Questions sans réponse</div>
+        <div class="unanswered-list">
+          <div class="unanswered-item" onclick="goAnswerInMgr('Est-ce que vous faites des dreads sur des cheveux de moins de 5 cm ?')">
+            <div class="unanswered-item-text">Est-ce que vous faites des dreads sur des cheveux de moins de 5 cm ?</div>
+            <div class="unanswered-count">×3</div>
+            <div class="unanswered-arrow">→</div>
+          </div>
+          <div class="unanswered-item" onclick="goAnswerInMgr('Avez-vous des options de financement ou paiement en plusieurs fois ?')">
+            <div class="unanswered-item-text">Avez-vous des options de financement ou paiement en plusieurs fois ?</div>
+            <div class="unanswered-count">×2</div>
+            <div class="unanswered-arrow">→</div>
+          </div>
+          <div class="unanswered-item" onclick="goAnswerInMgr('Faites-vous des dreads en extensions de cheveux naturels (non synthétiques) ?')">
+            <div class="unanswered-item-text">Faites-vous des dreads en extensions de cheveux naturels (non synthétiques) ?</div>
+            <div class="unanswered-count">×2</div>
+            <div class="unanswered-arrow">→</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">💡 Questions les plus posées</div>
+        <div class="popular-list">
+          <div class="popular-item"><div class="popular-rank">1</div><div class="popular-text">Quel est le prix pour une tête complète ?</div><div class="popular-count">×11</div></div>
+          <div class="popular-item"><div class="popular-rank">2</div><div class="popular-text">Comment prendre rendez-vous ?</div><div class="popular-count">×9</div></div>
+          <div class="popular-item"><div class="popular-rank">3</div><div class="popular-text">Combien de temps dure une session ?</div><div class="popular-count">×7</div></div>
+          <div class="popular-item"><div class="popular-rank">4</div><div class="popular-text">Différence entre dreads naturels et synthétiques ?</div><div class="popular-count">×6</div></div>
+          <div class="popular-item"><div class="popular-rank">5</div><div class="popular-text">Puis-je voir des exemples de travaux ?</div><div class="popular-count">×4</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════ FICHE ════════════════════════════ -->
+  <div class="panel" id="panel-fiche">
+    <div class="fiche-body">
+      <div class="fiche-section">
+        <div class="fiche-section-header">👤 Identité du client</div>
+        <div class="fiche-row"><div class="fiche-label">Prénom / Nom</div><div class="fiche-val">Sarah Tremblay</div></div>
+        <div class="fiche-row"><div class="fiche-label">Contact</div><div class="fiche-val">sarah.t@email.com</div></div>
+        <div class="fiche-row"><div class="fiche-label">Date demande</div><div class="fiche-val">15 mars 2026</div></div>
+        <div class="fiche-row"><div class="fiche-label">Première visite</div><div class="fiche-val">✅ Oui — nouveau client</div></div>
+      </div>
+      <div class="fiche-section">
+        <div class="fiche-section-header">💇 Profil capillaire</div>
+        <div class="fiche-row"><div class="fiche-label">Type de cheveux</div><div class="fiche-val">Épais, légèrement frisés</div></div>
+        <div class="fiche-row"><div class="fiche-label">Longueur actuelle</div><div class="fiche-val">~15 cm (épaules)</div></div>
+        <div class="fiche-row"><div class="fiche-label">Couleur naturelle</div><div class="fiche-val">Châtain moyen</div></div>
+        <div class="fiche-row"><div class="fiche-label">Traitements chimiques</div><div class="fiche-val">Aucun récent</div></div>
+      </div>
+      <div class="fiche-section">
+        <div class="fiche-section-header">🌿 Service demandé</div>
+        <div class="fiche-row"><div class="fiche-label">Type de service</div><div class="fiche-val">Dreadlocks synthétiques · tête complète</div></div>
+        <div class="fiche-row"><div class="fiche-label">Nombre de mèches</div><div class="fiche-val">60–70 mèches</div></div>
+        <div class="fiche-row"><div class="fiche-label">Longueur souhaitée</div><div class="fiche-val">18–22 pouces</div></div>
+        <div class="fiche-row"><div class="fiche-label">Style / couleur</div><div class="fiche-val">Noir ombré brun, bout naturel</div></div>
+        <div class="fiche-row">
+          <div class="fiche-label">Options</div>
+          <div class="fiche-tags">
+            <span class="fiche-tag">+ Décoration atebas</span>
+            <span class="fiche-tag">Pose par tressage</span>
+            <span class="fiche-tag">Kit sur mesure</span>
+            <span class="fiche-tag">📷 Photos fournies</span>
+          </div>
+        </div>
+      </div>
+      <div class="fiche-section">
+        <div class="fiche-section-header">💰 Estimation préliminaire</div>
+        <div class="estim-box">
+          <div class="estim-main-price">190 $ – 270 $</div>
+          <div class="estim-details">Matériaux inclus · ~3h à 4h30 · À confirmer en salon</div>
+          <div class="estim-fiab">⚡ Fiabilité ~75%</div>
+          <div class="estim-note">⚠️ Cette estimation est basée uniquement sur les infos fournies par le client. Les détails définitifs (longueur exacte des dreads, nombre réel de mèches, temps de pose) seront confirmés en salon par Mynou.</div>
+        </div>
+      </div>
+      <div class="fiche-section">
+        <div class="fiche-section-header">📸 Références visuelles</div>
+        <div class="fiche-row"><div class="fiche-label">Photos</div><div class="fiche-val" style="color:var(--text-muted)">Le client peut envoyer des photos via le chat — elles sont automatiquement attachées à cette fiche.</div></div>
+      </div>
+      <div class="fiche-actions">
+        <button class="fiche-btn primary">📤 Envoyer à Mynou</button>
+        <button class="fiche-btn">🖨️ Imprimer</button>
+        <button class="fiche-btn" onclick="switchTab('chat')">💬 Retour au chat</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── Base de connaissances (source de vérité du bot) ──
+const knowledgeBase = {
+  horaires: null,
+  rdv: null,
+  paiement: null,
+  politique: null,
+  tarif_synth: null,
+  duree: null,
+  cheveux: null,
+  extras: []
+};
+
+// ── Tabs ──
+function switchTab(tab) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+
+// ── Chat ──
+let chatHistory = [];
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function handleChatKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChatMsg(); }
+}
+
+function sendQuickReply(text) {
+  document.getElementById('chat-input').value = text;
+  sendChatMsg();
+}
+
+function addMsg(role, html, extras) {
+  const msgs = document.getElementById('chat-messages');
+  const wrap = document.createElement('div');
+  wrap.className = 'msg ' + role;
+  const now = new Date().toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' });
+  wrap.innerHTML = `<div class="msg-bubble">${html}</div><div class="msg-time">${now}</div>`;
+  if (extras) wrap.appendChild(extras);
+  msgs.appendChild(wrap);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping() {
+  const msgs = document.getElementById('chat-messages');
+  const t = document.createElement('div');
+  t.className = 'msg bot';
+  t.id = 'typing';
+  t.innerHTML = '<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+  msgs.appendChild(t);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing');
+  if (t) t.remove();
+}
+
+async function sendChatMsg() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  input.style.height = 'auto';
+
+  addMsg('user', text);
+  chatHistory.push({ role: 'user', content: text });
+  showTyping();
+
+  // Build knowledge context
+  const kb = buildKBContext();
+
+  const systemPrompt = `Tu es l'assistant virtuel de Kreation Mynou Dreadlocks, un salon spécialisé en dreadlocks à Lévis, QC (4 rue Sainte-Catherine, tél: 418-254-3415, site: kreationmynou.com).
+
+RÈGLES ABSOLUES — tu dois les respecter sans exception :
+
+1. JAMAIS INVENTER : Tu ne réponds QUE avec les informations présentes dans ta base de connaissances ci-dessous. Si une information n'est pas dans la base, tu dis honnêtement "Je n'ai pas cette information pour l'instant, mais tu peux contacter Mynou directement au (418) 254-3415 ou sur kreationmynou.com."
+
+2. JAMAIS HALLUCINER DES HEURES : Les heures d'ouverture ne doivent JAMAIS être inventées. Si elles ne sont pas dans la base, dis que tu ne les as pas.
+
+3. ESTIMATION STRICTE : Tu ne fais une estimation que si le client t'a fourni TOUTES ces informations : type de service, type de cheveux, longueur actuelle, nombre de mèches approximatif. Si une info manque, pose UNE question à la fois. Jamais inventer un détail de la fiche.
+
+4. POSE LES QUESTIONS : Si tu as besoin d'info pour avancer, demande-la directement au client. N'assume jamais.
+
+5. FIABILITÉ DE L'ESTIMATION : Toute estimation doit être accompagnée d'un avertissement clair : "Cette estimation est préliminaire et doit être confirmée en salon."
+
+BASE DE CONNAISSANCES ACTUELLE :
+${kb}
+
+Si la base de connaissances ne contient pas l'information demandée, dis-le clairement et redirige vers le contact direct.`;
+
+  try {
+    const response = await fetch('/.netlify/functions/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: chatHistory
+      })
+    });
+    const data = await response.json();
+    removeTyping();
+    const reply = data.content?.[0]?.text || "Désolé, une erreur s'est produite.";
+    chatHistory.push({ role: 'assistant', content: reply });
+    addMsg('bot', reply.replace(/\n/g, '<br>'));
+  } catch (e) {
+    removeTyping();
+    addMsg('bot', "Démo en circuit fermé — aucune connexion internet disponible pour l'instant.");
+  }
+}
+
+function buildKBContext() {
+  const lines = [];
+  if (knowledgeBase.horaires) lines.push('HORAIRES D\'OUVERTURE: ' + knowledgeBase.horaires);
+  else lines.push('HORAIRES D\'OUVERTURE: Non encore renseignées par Mynou. Ne pas inventer.');
+  if (knowledgeBase.rdv) lines.push('POLITIQUE RDV: ' + knowledgeBase.rdv);
+  else lines.push('POLITIQUE RDV: Non renseignée.');
+  if (knowledgeBase.paiement) lines.push('MODES DE PAIEMENT: ' + knowledgeBase.paiement);
+  else lines.push('MODES DE PAIEMENT: Non renseignés.');
+  if (knowledgeBase.politique) lines.push('POLITIQUE ANNULATION: ' + knowledgeBase.politique);
+  else lines.push('POLITIQUE ANNULATION: Non renseignée.');
+  if (knowledgeBase.tarif_synth) lines.push('TARIF TÊTE COMPLÈTE SYNTHÉTIQUES: ' + knowledgeBase.tarif_synth);
+  else lines.push('TARIF TÊTE COMPLÈTE SYNTHÉTIQUES: Non renseigné. Ne pas inventer de chiffres.');
+  if (knowledgeBase.duree) lines.push('DURÉE DES SESSIONS: ' + knowledgeBase.duree);
+  else lines.push('DURÉE DES SESSIONS: Non renseignée. Ne pas inventer.');
+  if (knowledgeBase.cheveux) lines.push('TYPES DE CHEVEUX TRAVAILLÉS: ' + knowledgeBase.cheveux);
+  else lines.push('TYPES DE CHEVEUX TRAVAILLÉS: Non renseignés.');
+  if (knowledgeBase.extras.length > 0) {
+    lines.push('\nINFORMATIONS SUPPLÉMENTAIRES:');
+    knowledgeBase.extras.forEach(e => lines.push('- [' + e.cat + '] ' + e.text));
+  }
+  return lines.join('\n');
+}
+
+// ── Gestionnaire : Q-cards ──
+const qcardKeys = ['horaires','rdv','paiement','politique','tarif_synth','duree','cheveux'];
+
+function toggleQCard(id) {
+  const card = document.getElementById(id);
+  const isOpen = card.classList.contains('open');
+  document.querySelectorAll('.q-card.open').forEach(c => c.classList.remove('open'));
+  if (!isOpen) card.classList.add('open');
+}
+
+function saveQCard(cardId, qNum, cat) {
+  const val = document.getElementById('qinput-' + qNum).value.trim();
+  if (!val) return;
+  const key = qcardKeys[qNum - 1];
+  knowledgeBase[key] = val;
+  document.getElementById('qans-' + qNum).textContent = val;
+  document.getElementById('tick-' + qNum).style.display = 'inline';
+  const badge = document.querySelector('#' + cardId + ' .q-badge');
+  badge.className = 'q-badge answered';
+  badge.textContent = '✓ Complété';
+  document.getElementById(cardId).classList.remove('open');
+  addFeedEntry(cat, val);
+}
+
+// ── Gestionnaire : input libre ──
+let selectedCat = 'Horaires';
+
+function selectCat(el) {
+  document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  selectedCat = el.dataset.cat;
+}
+
+function handleMgrKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveMgrInput(); }
+}
+
+function saveMgrInput() {
+  const el = document.getElementById('mgr-input');
+  const val = el.value.trim();
+  if (!val) return;
+  knowledgeBase.extras.push({ cat: selectedCat, text: val });
+  addFeedEntry(selectedCat, val);
+  el.value = '';
+  el.style.height = 'auto';
+}
+
+function addFeedEntry(cat, text) {
+  const label = document.getElementById('feed-saved-label');
+  label.style.display = 'block';
+  const container = document.getElementById('feed-saved-entries');
+  const entry = document.createElement('div');
+  entry.className = 'feed-entry';
+  const now = new Date().toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' });
+  entry.innerHTML = `<div class="feed-entry-icon">✓</div><div class="feed-entry-body"><div class="feed-entry-cat">${cat}</div><div class="feed-entry-text">${text}</div><div class="feed-entry-time">Enregistré à ${now}</div></div>`;
+  container.appendChild(entry);
+  const feed = document.getElementById('mgr-feed');
+  feed.scrollTop = feed.scrollHeight;
+}
+
+// ── Rapport : clic → gestionnaire ──
+function goAnswerInMgr(question) {
+  switchTab('manager');
+  const el = document.getElementById('mgr-input');
+  el.value = question + '\nRéponse : ';
+  el.focus();
+  autoResize(el);
+  document.getElementById('mgr-input').scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
